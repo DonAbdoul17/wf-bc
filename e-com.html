@@ -1,0 +1,684 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Sillon — Disques vinyles & platines</title>
+
+  <!-- Polices Google Fonts : Fraunces (titres, caractère vintage) + Inter (texte courant) + JetBrains Mono (références catalogue) -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,500;9..144,600;9..144,700&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@500&display=swap" rel="stylesheet">
+
+  <style>
+/* =========================================================
+   SILLON — Boutique de vinyles
+   Palette : aubergine profond + cuivre/ambre + papier crème
+   ========================================================= */
+
+:root {
+  /* Couleurs */
+  --couleur-fond: #1B1420;
+  --couleur-fond-alt: #241A2E;
+  --couleur-carte: #2C2036;
+  --couleur-texte: #F2EDE4;
+  --couleur-texte-att: #C9BFCF;
+  --couleur-accent: #E8A33D;
+  --couleur-accent-doux: #C97B84;
+  --couleur-bordure: rgba(242, 237, 228, 0.12);
+
+  /* Typographie */
+  --police-titre: 'Fraunces', serif;
+  --police-texte: 'Inter', sans-serif;
+  --police-mono: 'JetBrains Mono', monospace;
+
+  /* Échelle d'espacement */
+  --espace-xs: 0.5rem;
+  --espace-sm: 1rem;
+  --espace-md: 2rem;
+  --espace-lg: 4rem;
+  --espace-xl: 7rem;
+
+  --rayon: 14px;
+}
+
+/* ---------- Réinitialisation simple ---------- */
+* { box-sizing: border-box; margin: 0; padding: 0; }
+
+html { scroll-behavior: smooth; }
+
+body {
+  background-color: var(--couleur-fond);
+  color: var(--couleur-texte);
+  font-family: var(--police-texte);
+  line-height: 1.6;
+  -webkit-font-smoothing: antialiased;
+}
+
+img { max-width: 100%; display: block; }
+
+a { color: inherit; text-decoration: none; }
+
+/* Focus clavier visible partout (accessibilité) */
+a:focus-visible,
+button:focus-visible {
+  outline: 2px solid var(--couleur-accent);
+  outline-offset: 3px;
+}
+
+h1, h2, h3 {
+  font-family: var(--police-titre);
+  font-weight: 600;
+  line-height: 1.15;
+}
+
+.conteneur {
+  max-width: 1200px;
+  margin-inline: auto;
+  padding-inline: var(--espace-md);
+}
+
+/* =========================================================
+   BOUTONS
+   ========================================================= */
+.btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 0.9rem 1.6rem;
+  border-radius: 100px;
+  font-family: var(--police-texte);
+  font-weight: 600;
+  font-size: 0.95rem;
+  border: 1px solid transparent;
+  cursor: pointer;
+  transition: transform 0.15s ease, background-color 0.15s ease;
+}
+
+.btn--principal {
+  background-color: var(--couleur-accent);
+  color: #1B1420;
+}
+.btn--principal:hover { transform: translateY(-2px); }
+
+.btn--fantome {
+  border-color: var(--couleur-bordure);
+  color: var(--couleur-texte);
+}
+.btn--fantome:hover { border-color: var(--couleur-accent); color: var(--couleur-accent); }
+
+.btn--petit {
+  padding: 0.6rem 1.1rem;
+  font-size: 0.85rem;
+  background-color: transparent;
+  border: 1px solid var(--couleur-accent);
+  color: var(--couleur-accent);
+  border-radius: 100px;
+  white-space: nowrap;
+}
+.btn--petit:hover {
+  background-color: var(--couleur-accent);
+  color: #1B1420;
+}
+
+/* =========================================================
+   EN-TÊTE / NAVIGATION — sticky, transparent avec flou
+   ========================================================= */
+.site-header {
+  position: sticky;
+  top: 0;
+  z-index: 100;
+  background-color: rgba(27, 20, 32, 0.65);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+  border-bottom: 1px solid var(--couleur-bordure);
+}
+
+.site-header__inner {
+  max-width: 1200px;
+  margin-inline: auto;
+  padding: 1.1rem var(--espace-md);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.logo {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.6rem;
+  font-family: var(--police-titre);
+  font-size: 1.3rem;
+  font-weight: 600;
+  letter-spacing: 0.02em;
+}
+
+.logo__disque {
+  width: 20px;
+  height: 20px;
+  border-radius: 50%;
+  background: radial-gradient(circle at center, var(--couleur-accent) 0 4px, #14101a 4px 8px, var(--couleur-accent) 8px 100%);
+  flex-shrink: 0;
+}
+
+.nav-principale {
+  display: flex;
+  align-items: center;
+  gap: var(--espace-md);
+}
+
+.nav-principale a {
+  font-size: 0.95rem;
+  color: var(--couleur-texte-att);
+  transition: color 0.15s ease;
+}
+.nav-principale a:hover { color: var(--couleur-texte); }
+
+.nav-principale__cta {
+  padding: 0.55rem 1.2rem;
+  border-radius: 100px;
+  border: 1px solid var(--couleur-accent);
+  color: var(--couleur-accent) !important;
+}
+
+/* Bouton hamburger, caché sur grand écran */
+.nav-toggle {
+  display: none;
+  flex-direction: column;
+  justify-content: center;
+  gap: 5px;
+  width: 34px;
+  height: 34px;
+  background: none;
+  border: none;
+  cursor: pointer;
+}
+.nav-toggle span {
+  display: block;
+  width: 100%;
+  height: 2px;
+  background-color: var(--couleur-texte);
+  transition: transform 0.25s ease, opacity 0.25s ease;
+}
+.nav-toggle--actif span:nth-child(1) { transform: translateY(7px) rotate(45deg); }
+.nav-toggle--actif span:nth-child(2) { opacity: 0; }
+.nav-toggle--actif span:nth-child(3) { transform: translateY(-7px) rotate(-45deg); }
+
+/* =========================================================
+   HÉRO
+   ========================================================= */
+.hero {
+  max-width: 1200px;
+  margin-inline: auto;
+  padding: var(--espace-xl) var(--espace-md);
+  display: grid;
+  grid-template-columns: 1.1fr 0.9fr;
+  align-items: center;
+  gap: var(--espace-lg);
+}
+
+.hero__eyebrow {
+  font-family: var(--police-mono);
+  font-size: 0.8rem;
+  text-transform: uppercase;
+  letter-spacing: 0.12em;
+  color: var(--couleur-accent);
+  margin-bottom: var(--espace-sm);
+}
+
+.hero__titre {
+  font-size: clamp(2.3rem, 4.5vw, 3.6rem);
+  margin-bottom: var(--espace-sm);
+}
+
+.hero__description {
+  max-width: 46ch;
+  color: var(--couleur-texte-att);
+  margin-bottom: var(--espace-md);
+}
+
+.hero__actions {
+  display: flex;
+  gap: var(--espace-sm);
+  flex-wrap: wrap;
+}
+
+/* Disque vinyle animé (élément signature) */
+.hero__visuel { display: flex; justify-content: center; }
+
+.disque-anime {
+  width: min(360px, 80vw);
+  height: auto;
+  animation: tourner 14s linear infinite;
+}
+
+.disque-anime__corps { fill: #100c14; }
+.disque-anime__sillon {
+  fill: none;
+  stroke: rgba(242, 237, 228, 0.08);
+  stroke-width: 1;
+}
+.disque-anime__etiquette { fill: var(--couleur-accent-doux); }
+.disque-anime__trou { fill: var(--couleur-fond); }
+
+@keyframes tourner {
+  from { transform: rotate(0deg); }
+  to { transform: rotate(360deg); }
+}
+
+/* Respect de la préférence "réduire les animations" */
+@media (prefers-reduced-motion: reduce) {
+  .disque-anime { animation: none; }
+  html { scroll-behavior: auto; }
+}
+
+/* =========================================================
+   SECTION PRODUITS
+   ========================================================= */
+.produits {
+  max-width: 1200px;
+  margin-inline: auto;
+  padding: var(--espace-lg) var(--espace-md) var(--espace-xl);
+}
+
+.produits__entete {
+  text-align: center;
+  max-width: 50ch;
+  margin: 0 auto var(--espace-lg);
+}
+
+.produits__entete h2 { font-size: clamp(1.8rem, 3vw, 2.4rem); margin-bottom: var(--espace-xs); }
+.produits__entete p { color: var(--couleur-texte-att); }
+
+.produits__grille {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: var(--espace-md);
+}
+
+.fiche-produit {
+  background-color: var(--couleur-carte);
+  border: 1px solid var(--couleur-bordure);
+  border-radius: var(--rayon);
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+  transition: transform 0.2s ease, border-color 0.2s ease;
+}
+
+.fiche-produit:hover {
+  transform: translateY(-4px);
+  border-color: var(--couleur-accent);
+}
+
+.fiche-produit__image {
+  position: relative;
+  aspect-ratio: 1 / 1;
+  overflow: hidden;
+}
+
+.fiche-produit__image img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.fiche-produit__ref {
+  position: absolute;
+  top: 0.7rem;
+  left: 0.7rem;
+  background-color: rgba(27, 20, 32, 0.75);
+  color: var(--couleur-accent);
+  font-family: var(--police-mono);
+  font-size: 0.7rem;
+  padding: 0.25rem 0.55rem;
+  border-radius: 6px;
+  letter-spacing: 0.05em;
+}
+
+.fiche-produit__corps {
+  padding: var(--espace-sm);
+  display: flex;
+  flex-direction: column;
+  gap: 0.4rem;
+  flex: 1;
+}
+
+.fiche-produit__corps h3 { font-size: 1.1rem; }
+
+.fiche-produit__corps p {
+  color: var(--couleur-texte-att);
+  font-size: 0.9rem;
+  flex: 1;
+}
+
+.fiche-produit__bas {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-top: var(--espace-xs);
+  gap: var(--espace-xs);
+  flex-wrap: wrap;
+}
+
+.fiche-produit__prix {
+  font-family: var(--police-mono);
+  color: var(--couleur-texte);
+  font-size: 0.95rem;
+}
+
+/* =========================================================
+   À PROPOS
+   ========================================================= */
+.a-propos {
+  background-color: var(--couleur-fond-alt);
+  border-top: 1px solid var(--couleur-bordure);
+  border-bottom: 1px solid var(--couleur-bordure);
+}
+
+.a-propos__inner {
+  max-width: 700px;
+  margin-inline: auto;
+  padding: var(--espace-xl) var(--espace-md);
+  text-align: center;
+}
+
+.a-propos__inner h2 { margin-bottom: var(--espace-sm); font-size: clamp(1.6rem, 3vw, 2.1rem); }
+.a-propos__inner p { color: var(--couleur-texte-att); }
+
+/* =========================================================
+   PIED DE PAGE
+   ========================================================= */
+.site-footer {
+  padding: var(--espace-lg) var(--espace-md) var(--espace-md);
+}
+
+.site-footer__inner {
+  max-width: 1200px;
+  margin-inline: auto;
+  display: grid;
+  grid-template-columns: 1.5fr 1fr 1fr;
+  gap: var(--espace-md);
+  margin-bottom: var(--espace-lg);
+}
+
+.site-footer__bloc { display: flex; flex-direction: column; gap: 0.6rem; }
+
+.site-footer__bloc h4 {
+  font-family: var(--police-mono);
+  text-transform: uppercase;
+  font-size: 0.75rem;
+  letter-spacing: 0.1em;
+  color: var(--couleur-accent);
+  margin-bottom: 0.3rem;
+}
+
+.site-footer__bloc p,
+.site-footer__bloc a { color: var(--couleur-texte-att); font-size: 0.9rem; }
+.site-footer__bloc a:hover { color: var(--couleur-texte); }
+
+.logo--footer { margin-bottom: 0.3rem; }
+
+.site-footer__mentions {
+  text-align: center;
+  font-size: 0.8rem;
+  color: var(--couleur-texte-att);
+  padding-top: var(--espace-md);
+  border-top: 1px solid var(--couleur-bordure);
+}
+
+/* =========================================================
+   RESPONSIVE — REQUÊTES MÉDIA
+   ========================================================= */
+
+/* Tablettes : 2 colonnes pour les produits, héro empilé */
+@media (max-width: 900px) {
+  .hero {
+    grid-template-columns: 1fr;
+    text-align: center;
+    padding-top: var(--espace-lg);
+  }
+  .hero__actions { justify-content: center; }
+  .hero__description { margin-inline: auto; }
+  .hero__visuel { order: -1; }
+
+  .produits__grille { grid-template-columns: repeat(2, 1fr); }
+
+  .site-footer__inner { grid-template-columns: 1fr 1fr; }
+}
+
+/* Mobile : menu hamburger, 1 colonne partout */
+@media (max-width: 640px) {
+  .nav-toggle { display: flex; }
+
+  .nav-principale {
+    position: absolute;
+    top: 100%;
+    left: 0;
+    right: 0;
+    flex-direction: column;
+    align-items: stretch;
+    gap: 0;
+    background-color: var(--couleur-fond-alt);
+    border-bottom: 1px solid var(--couleur-bordure);
+    max-height: 0;
+    overflow: hidden;
+    transition: max-height 0.3s ease;
+  }
+
+  .nav-principale--ouverte { max-height: 300px; }
+
+  .nav-principale a {
+    padding: var(--espace-sm) var(--espace-md);
+    border-top: 1px solid var(--couleur-bordure);
+  }
+
+  .nav-principale__cta {
+    border: none;
+    border-top: 1px solid var(--couleur-bordure) !important;
+    border-radius: 0;
+    color: var(--couleur-accent) !important;
+  }
+
+  .produits__grille { grid-template-columns: 1fr; }
+
+  .site-footer__inner { grid-template-columns: 1fr; text-align: center; }
+  .site-footer__bloc { align-items: center; }
+}
+
+  </style>
+</head>
+<body>
+
+  <!-- ===== EN-TÊTE ===== -->
+  <header class="site-header" id="haut">
+    <div class="site-header__inner">
+      <a href="#haut" class="logo">
+        <span class="logo__disque" aria-hidden="true"></span>
+        Sillon
+      </a>
+
+      <!-- Bouton menu mobile (hamburger) -->
+      <button class="nav-toggle" id="navToggle" aria-label="Ouvrir le menu" aria-expanded="false" aria-controls="navPrincipale">
+        <span></span><span></span><span></span>
+      </button>
+
+      <nav class="nav-principale" id="navPrincipale">
+        <a href="#produits">Catalogue</a>
+        <a href="#a-propos">L'atelier</a>
+        <a href="#contact">Contact</a>
+        <a href="#produits" class="nav-principale__cta">Acheter</a>
+      </nav>
+    </div>
+  </header>
+
+  <main>
+    <!-- ===== HÉRO ===== -->
+    <section class="hero">
+      <div class="hero__texte">
+        <p class="hero__eyebrow">Édition limitée — pressage 180g</p>
+        <h1 class="hero__titre">Chaque sillon<br>raconte une histoire.</h1>
+        <p class="hero__description">
+          Des vinyles sélectionnés à la main, du jazz oublié aux pressages électroniques rares,
+          livrés dans des pochettes que l'on garde pour la couverture autant que pour le son.
+        </p>
+        <div class="hero__actions">
+          <a href="#produits" class="btn btn--principal">Voir le catalogue</a>
+          <a href="#a-propos" class="btn btn--fantome">Notre histoire</a>
+        </div>
+      </div>
+
+      <!-- Motif signature : disque vinyle animé en SVG -->
+      <div class="hero__visuel" aria-hidden="true">
+        <svg viewBox="0 0 400 400" class="disque-anime">
+          <circle cx="200" cy="200" r="190" class="disque-anime__corps" />
+          <circle cx="200" cy="200" r="160" class="disque-anime__sillon" />
+          <circle cx="200" cy="200" r="135" class="disque-anime__sillon" />
+          <circle cx="200" cy="200" r="110" class="disque-anime__sillon" />
+          <circle cx="200" cy="200" r="85" class="disque-anime__sillon" />
+          <circle cx="200" cy="200" r="60" class="disque-anime__etiquette" />
+          <circle cx="200" cy="200" r="6" class="disque-anime__trou" />
+        </svg>
+      </div>
+    </section>
+
+    <!-- ===== SECTION PRODUITS ===== -->
+    <section class="produits" id="produits">
+      <div class="produits__entete">
+        <h2>Nouveautés du catalogue</h2>
+        <p>Quatre pressages choisis cette semaine par notre équipe.</p>
+      </div>
+
+      <div class="produits__grille">
+
+        <!-- Fiche produit 1 -->
+        <article class="fiche-produit">
+          <div class="fiche-produit__image">
+            <!-- Contenu d'espace réservé -->
+            <img src="https://placehold.co/500x500/241A2E/E8A33D?text=Pochette" alt="Pochette de l'album Nuits Bleues">
+            <span class="fiche-produit__ref">SIL-001</span>
+          </div>
+          <div class="fiche-produit__corps">
+            <h3>Nuits Bleues</h3>
+            <p>Jazz feutré des années 70, remasterisé. Vinyle bleu translucide.</p>
+            <div class="fiche-produit__bas">
+              <span class="fiche-produit__prix">24,00 €</span>
+              <button type="button" class="btn btn--petit">Acheter maintenant</button>
+            </div>
+          </div>
+        </article>
+
+        <!-- Fiche produit 2 -->
+        <article class="fiche-produit">
+          <div class="fiche-produit__image">
+            <img src="https://placehold.co/500x500/241A2E/E8A33D?text=Pochette" alt="Pochette de l'album Machines Douces">
+            <span class="fiche-produit__ref">SIL-002</span>
+          </div>
+          <div class="fiche-produit__corps">
+            <h3>Machines Douces</h3>
+            <p>Électronique minimaliste, pressage limité à 300 exemplaires.</p>
+            <div class="fiche-produit__bas">
+              <span class="fiche-produit__prix">28,50 €</span>
+              <button type="button" class="btn btn--petit">Acheter maintenant</button>
+            </div>
+          </div>
+        </article>
+
+        <!-- Fiche produit 3 -->
+        <article class="fiche-produit">
+          <div class="fiche-produit__image">
+            <img src="https://placehold.co/500x500/241A2E/E8A33D?text=Pochette" alt="Pochette de l'album Racines">
+            <span class="fiche-produit__ref">SIL-003</span>
+          </div>
+          <div class="fiche-produit__corps">
+            <h3>Racines</h3>
+            <p>Folk acoustique enregistré en une prise, sur bande analogique.</p>
+            <div class="fiche-produit__bas">
+              <span class="fiche-produit__prix">22,00 €</span>
+              <button type="button" class="btn btn--petit">Acheter maintenant</button>
+            </div>
+          </div>
+        </article>
+
+        <!-- Fiche produit 4 -->
+        <article class="fiche-produit">
+          <div class="fiche-produit__image">
+            <img src="https://placehold.co/500x500/241A2E/E8A33D?text=Pochette" alt="Pochette de l'album Signal Perdu">
+            <span class="fiche-produit__ref">SIL-004</span>
+          </div>
+          <div class="fiche-produit__corps">
+            <h3>Signal Perdu</h3>
+            <p>Ambient spatial, double vinyle avec livret photo inclus.</p>
+            <div class="fiche-produit__bas">
+              <span class="fiche-produit__prix">32,00 €</span>
+              <button type="button" class="btn btn--petit">Acheter maintenant</button>
+            </div>
+          </div>
+        </article>
+
+      </div>
+    </section>
+
+    <!-- ===== SECTION À PROPOS (contenu complémentaire, contexte) ===== -->
+    <section class="a-propos" id="a-propos">
+      <div class="a-propos__inner">
+        <h2>L'atelier</h2>
+        <p>
+          Sillon est né d'une collection personnelle devenue trop grande pour un salon.
+          Aujourd'hui, nous sourçons, nettoyons et repressons des disques rares pour
+          qu'ils retrouvent une platine plutôt qu'un carton.
+        </p>
+      </div>
+    </section>
+  </main>
+
+  <!-- ===== PIED DE PAGE ===== -->
+  <footer class="site-footer" id="contact">
+    <div class="site-footer__inner">
+      <div class="site-footer__bloc">
+        <p class="logo logo--footer">
+          <span class="logo__disque" aria-hidden="true"></span>
+          Sillon
+        </p>
+        <p>Disques choisis à la main, depuis Dakar.</p>
+      </div>
+
+      <div class="site-footer__bloc">
+        <h4>Navigation</h4>
+        <a href="#produits">Catalogue</a>
+        <a href="#a-propos">L'atelier</a>
+        <a href="#haut">Retour en haut</a>
+      </div>
+
+      <div class="site-footer__bloc">
+        <h4>Contact</h4>
+        <a href="mailto:bonjour@sillon.example">bonjour@sillon.example</a>
+        <p>Dakar, Sénégal</p>
+      </div>
+    </div>
+
+    <p class="site-footer__mentions">© 2026 Sillon. Tous droits réservés.</p>
+  </footer>
+
+  <script>
+    // Ouverture / fermeture du menu mobile
+    const navToggle = document.getElementById('navToggle');
+    const navPrincipale = document.getElementById('navPrincipale');
+
+    navToggle.addEventListener('click', () => {
+      const estOuvert = navPrincipale.classList.toggle('nav-principale--ouverte');
+      navToggle.classList.toggle('nav-toggle--actif', estOuvert);
+      navToggle.setAttribute('aria-expanded', estOuvert);
+    });
+
+    // Ferme le menu mobile après un clic sur un lien
+    navPrincipale.querySelectorAll('a').forEach(lien => {
+      lien.addEventListener('click', () => {
+        navPrincipale.classList.remove('nav-principale--ouverte');
+        navToggle.classList.remove('nav-toggle--actif');
+        navToggle.setAttribute('aria-expanded', 'false');
+      });
+    });
+  </script>
+
+</body>
+</html>
