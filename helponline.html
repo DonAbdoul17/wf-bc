@@ -1,0 +1,409 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Gestionnaire de tâches</title>
+    <link rel="stylesheet" href="style.css">
+    <style>
+      * {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+}
+
+body {
+    font-family: Arial, sans-serif;
+    background: linear-gradient(135deg, #667eea, #764ba2);
+    min-height: 100vh;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    padding: 20px;
+}
+
+.container {
+    width: 100%;
+    max-width: 600px;
+    background: white;
+    border-radius: 20px;
+    padding: 30px;
+    box-shadow: 0 15px 40px rgba(0, 0, 0, 0.2);
+}
+
+header {
+    text-align: center;
+    margin-bottom: 25px;
+}
+
+header h1 {
+    color: #333;
+    margin-bottom: 8px;
+}
+
+header p {
+    color: #777;
+}
+
+.task-form {
+    display: flex;
+    gap: 10px;
+    margin-bottom: 20px;
+}
+
+#taskInput {
+    flex: 1;
+    padding: 14px;
+    border: 2px solid #ddd;
+    border-radius: 10px;
+    outline: none;
+    font-size: 16px;
+}
+
+#taskInput:focus {
+    border-color: #667eea;
+}
+
+button {
+    border: none;
+    cursor: pointer;
+    transition: 0.3s;
+}
+
+#addTaskBtn {
+    background: #667eea;
+    color: white;
+    padding: 14px 20px;
+    border-radius: 10px;
+    font-weight: bold;
+}
+
+#addTaskBtn:hover {
+    background: #5568d8;
+}
+
+.filters {
+    display: flex;
+    justify-content: center;
+    gap: 10px;
+    margin-bottom: 20px;
+}
+
+.filter {
+    padding: 8px 15px;
+    border-radius: 20px;
+    background: #f1f1f1;
+    color: #555;
+}
+
+.filter.active {
+    background: #667eea;
+    color: white;
+}
+
+#taskList {
+    list-style: none;
+}
+
+.task {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 15px;
+    margin-bottom: 10px;
+    background: #f8f8f8;
+    border-radius: 10px;
+    animation: appear 0.3s ease;
+}
+
+.task.completed .task-text {
+    text-decoration: line-through;
+    color: #999;
+}
+
+.task-checkbox {
+    width: 20px;
+    height: 20px;
+    cursor: pointer;
+}
+
+.task-text {
+    flex: 1;
+    color: #333;
+    word-break: break-word;
+}
+
+.delete-btn {
+    background: #ff5c5c;
+    color: white;
+    padding: 7px 10px;
+    border-radius: 7px;
+}
+
+.delete-btn:hover {
+    background: #e04444;
+}
+
+.footer {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-top: 20px;
+    padding-top: 15px;
+    border-top: 1px solid #eee;
+    gap: 10px;
+}
+
+#taskCount {
+    color: #666;
+    font-size: 14px;
+}
+
+#clearCompleted {
+    background: transparent;
+    color: #667eea;
+    font-size: 14px;
+}
+
+#clearCompleted:hover {
+    text-decoration: underline;
+}
+
+.empty {
+    text-align: center;
+    color: #999;
+    padding: 30px;
+}
+
+@keyframes appear {
+    from {
+        opacity: 0;
+        transform: translateY(10px);
+    }
+
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
+@media (max-width: 500px) {
+    .container {
+        padding: 20px;
+    }
+
+    .task-form {
+        flex-direction: column;
+    }
+
+    #addTaskBtn {
+        width: 100%;
+    }
+
+    .footer {
+        flex-direction: column;
+    }
+}
+    </style>
+</head>
+<body>
+
+    <div class="container">
+        <header>
+            <h1>📝 Mes tâches</h1>
+            <p>Organisez facilement votre journée</p>
+        </header>
+
+        <section class="task-form">
+            <input 
+                type="text" 
+                id="taskInput" 
+                placeholder="Ajouter une nouvelle tâche..."
+            >
+            <button id="addTaskBtn">Ajouter</button>
+        </section>
+
+        <div class="filters">
+            <button class="filter active" data-filter="all">Toutes</button>
+            <button class="filter" data-filter="active">En cours</button>
+            <button class="filter" data-filter="completed">Terminées</button>
+        </div>
+
+        <ul id="taskList"></ul>
+
+        <div class="footer">
+            <span id="taskCount">0 tâche</span>
+            <button id="clearCompleted">Supprimer les tâches terminées</button>
+        </div>
+    </div>
+
+    <script src="script.js"></script>
+    <script>
+      const taskInput = document.getElementById("taskInput");
+const addTaskBtn = document.getElementById("addTaskBtn");
+const taskList = document.getElementById("taskList");
+const taskCount = document.getElementById("taskCount");
+const clearCompleted = document.getElementById("clearCompleted");
+const filters = document.querySelectorAll(".filter");
+
+let tasks = JSON.parse(localStorage.getItem("tasks")) || [];
+let currentFilter = "all";
+
+// Ajouter une tâche
+function addTask() {
+    const text = taskInput.value.trim();
+
+    if (text === "") {
+        alert("Veuillez entrer une tâche.");
+        return;
+    }
+
+    const task = {
+        id: Date.now(),
+        text: text,
+        completed: false
+    };
+
+    tasks.push(task);
+
+    saveTasks();
+    renderTasks();
+
+    taskInput.value = "";
+    taskInput.focus();
+}
+
+// Afficher les tâches
+function renderTasks() {
+    taskList.innerHTML = "";
+
+    let filteredTasks = tasks;
+
+    if (currentFilter === "active") {
+        filteredTasks = tasks.filter(task => !task.completed);
+    }
+
+    if (currentFilter === "completed") {
+        filteredTasks = tasks.filter(task => task.completed);
+    }
+
+    if (filteredTasks.length === 0) {
+        taskList.innerHTML = `
+            <li class="empty">
+                Aucune tâche à afficher 🎉
+            </li>
+        `;
+    }
+
+    filteredTasks.forEach(task => {
+        const li = document.createElement("li");
+
+        li.className = `task ${task.completed ? "completed" : ""}`;
+
+        li.innerHTML = `
+            <input 
+                type="checkbox" 
+                class="task-checkbox"
+                ${task.completed ? "checked" : ""}
+                onchange="toggleTask(${task.id})"
+            >
+
+            <span class="task-text">${escapeHTML(task.text)}</span>
+
+            <button 
+                class="delete-btn"
+                onclick="deleteTask(${task.id})"
+            >
+                🗑️
+            </button>
+        `;
+
+        taskList.appendChild(li);
+    });
+
+    updateTaskCount();
+}
+
+// Marquer une tâche comme terminée
+function toggleTask(id) {
+    tasks = tasks.map(task => {
+        if (task.id === id) {
+            return {
+                ...task,
+                completed: !task.completed
+            };
+        }
+
+        return task;
+    });
+
+    saveTasks();
+    renderTasks();
+}
+
+// Supprimer une tâche
+function deleteTask(id) {
+    tasks = tasks.filter(task => task.id !== id);
+
+    saveTasks();
+    renderTasks();
+}
+
+// Supprimer toutes les tâches terminées
+clearCompleted.addEventListener("click", () => {
+    tasks = tasks.filter(task => !task.completed);
+
+    saveTasks();
+    renderTasks();
+});
+
+// Filtrer les tâches
+filters.forEach(filter => {
+    filter.addEventListener("click", () => {
+        filters.forEach(button => {
+            button.classList.remove("active");
+        });
+
+        filter.classList.add("active");
+
+        currentFilter = filter.dataset.filter;
+
+        renderTasks();
+    });
+});
+
+// Ajouter avec le bouton
+addTaskBtn.addEventListener("click", addTask);
+
+// Ajouter avec la touche Entrée
+taskInput.addEventListener("keydown", (event) => {
+    if (event.key === "Enter") {
+        addTask();
+    }
+});
+
+// Sauvegarder dans le navigateur
+function saveTasks() {
+    localStorage.setItem("tasks", JSON.stringify(tasks));
+}
+
+// Compter les tâches restantes
+function updateTaskCount() {
+    const activeTasks = tasks.filter(task => !task.completed).length;
+
+    taskCount.textContent = 
+        `${activeTasks} tâche${activeTasks > 1 ? "s" : ""} restante${activeTasks > 1 ? "s" : ""}`;
+}
+
+// Éviter l'injection de HTML
+function escapeHTML(text) {
+    const div = document.createElement("div");
+    div.textContent = text;
+    return div.innerHTML;
+}
+
+// Affichage initial
+renderTasks();s
+    </script>
+</body>
+</html>
